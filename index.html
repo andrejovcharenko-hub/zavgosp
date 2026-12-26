@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self';">
-<title>Кишеньковий завгосп — v2.0</title>
+<title>Завгосп</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -16,15 +16,13 @@
 </head>
 <body class="theme-tactical">
 
-<!-- ШТОРКА ПРИВАТНОСТІ (ПЕРЕМИКАННЯ ВІКОН) -->
-<div class="privacy-curtain hidden" id="privacyCurtain">ЗАХИЩЕНО</div>
+<div class="privacy-curtain hidden" id="privacyCurtain">Блокування</div>
 
-<!-- ЕКРАН БЛОКУВАННЯ (PIN / AES-GCM / ТРИВОЖНИЙ PIN) -->
 <div class="lock-screen hidden" id="lockScreen">
   <svg class="ico" style="width:42px;height:42px;color:var(--accent)" viewBox="0 0 24 24">
     <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
   </svg>
-  <h2 style="margin-top:12px;font-size:16px;text-transform:uppercase;letter-spacing:1px;">Введіть PIN-код</h2>
+  <h2 style="margin-top:12px;font-size:16px;text-transform:uppercase;letter-spacing:1px;">Код доступу</h2>
   <div class="pin-dots" id="pinDots"></div>
   <div class="pin-err" id="pinErr"></div>
   <div class="keypad">
@@ -43,20 +41,9 @@
   </div>
 </div>
 
-<!-- ВЕРХНЯ ПАНЕЛЬ СТАТУСУ -->
 <header class="topbar">
   <div class="brand-wrap">
     <span class="brand-title">Завгосп</span>
-    <div class="status-pills">
-      <button class="pill-ind" id="lockPill" onclick="openTab('settings')" title="Статус шифрування">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="lockPillTxt">Відкр.</span>
-      </button>
-      <button class="pill-ind" id="backupPill" onclick="openTab('settings')" title="Давність бекапу">
-        <span class="dot"></span>
-        <span id="backupPillTxt" class="mono">Бекап</span>
-      </button>
-    </div>
   </div>
   <div class="topbar-actions">
     <button class="icon-btn" id="themeToggleBtn" onclick="cycleTheme()" title="Режим видимості">
@@ -70,20 +57,18 @@
 </header>
 
 <main class="container">
-  <!-- ПОПЕРЕДЖЕННЯ ПРО ВІДСУТНІСТЬ PIN -->
   <div class="opsec-banner hidden" id="pinBanner">
     <div>
-      <strong>База не зашифрована</strong>
-      Увімкніть PIN (AES-256) для захисту OPSEC.
+      <strong>База відкрита</strong>
+      Постав PIN, щоб закрити доступ.
     </div>
-    <button onclick="openPinSetupModal()">Захистити</button>
+    <button onclick="openPinSetupModal()">Поставити PIN</button>
   </div>
 
-  <!-- ВКЛАДКА 1: СКЛАД -->
   <section id="tab-stock">
     <div class="summary-grid" id="summaryGrid"></div>
     <div class="row-flex">
-      <input type="text" class="input" id="searchInput" placeholder="Пошук: назва, S/N, позивний..." oninput="renderStock()">
+      <input type="text" class="input" id="searchInput" placeholder="Пошук за назвою, S/N чи позивним..." oninput="renderStock()">
       <button class="btn btn-secondary btn-sq hidden" id="clearSearchBtn" onclick="clearSearch()" title="Очистити">
         <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -95,10 +80,9 @@
     <div id="stockList"></div>
   </section>
 
-  <!-- ВКЛАДКА 2: ПОЗИВНІ -->
   <section id="tab-people" class="hidden">
     <div class="row-flex">
-      <input type="text" class="input" id="newCallsign" placeholder="Новий позивний (без ПІБ/телефонів)..." oninput="checkCallsignOpsec()">
+      <input type="text" class="input" id="newCallsign" placeholder="Новий позивний..." oninput="checkCallsignOpsec()">
       <button class="btn btn-primary" style="flex:0 0 110px" onclick="addPerson()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Додати
@@ -108,37 +92,35 @@
     <div id="peopleList"></div>
   </section>
 
-  <!-- ВКЛАДКА 3: ІСТОРІЯ -->
   <section id="tab-logs" class="hidden">
     <div class="row-flex">
-      <input type="text" class="input" id="logSearchInput" placeholder="Фільтр журналу (річ, позивний, дія)..." oninput="renderLogs()">
+      <input type="text" class="input" id="logSearchInput" placeholder="Пошук по історії..." oninput="renderLogs()">
     </div>
     <div class="chip-bar" id="logTypeChips"></div>
     <div id="logsList"></div>
   </section>
 
-  <!-- ВКЛАДКА 4: ЗАХИСТ ТА МЕНЮ -->
   <section id="tab-settings" class="hidden">
-    <div class="sec-title">OPSEC та Шифрування (AES-256-GCM)</div>
+    <div class="sec-title">Доступ і безпека</div>
     <div class="card">
       <div class="setting-row">
         <div>
-          <div class="setting-label">Захист PIN-кодом</div>
-          <div class="setting-sub" id="pinStatusSub">Вимкнено — дані не зашифровані</div>
+          <div class="setting-label">Код доступу (PIN)</div>
+          <div class="setting-sub" id="pinStatusSub">Вимкнено</div>
         </div>
         <button class="btn btn-primary" style="flex:0 0 auto;min-height:38px;padding:8px 12px;" onclick="openPinSetupModal()" id="pinConfigBtn">Налаштувати</button>
       </div>
       <div class="setting-row">
         <div>
-          <div class="setting-label">Тривожний PIN (Duress)</div>
-          <div class="setting-sub" id="duressStatusSub">Тихе стирання бази та показ легенди</div>
+          <div class="setting-label">Тривожний код</div>
+          <div class="setting-sub" id="duressStatusSub">Стирає базу і відкриває пустий список інструментів</div>
         </div>
         <button class="btn btn-warn" style="flex:0 0 auto;min-height:38px;padding:8px 12px;" onclick="openDuressModal()">Задати</button>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Автоблокування</div>
-          <div class="setting-sub">Замок при бездіяльності</div>
+          <div class="setting-sub">Блокувати, якщо не користуєшся</div>
         </div>
         <select id="autoLockSelect" style="width:auto;min-width:110px;padding:8px;" onchange="updateSettings()">
           <option value="1">1 хв</option>
@@ -151,22 +133,22 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">Поріг прострочення (днів)</div>
-          <div class="setting-sub">Підсвітка речей на руках довше строку</div>
+          <div class="setting-sub">Підсвічувати, якщо річ на руках довше</div>
         </div>
         <input type="number" id="overdueDaysInput" class="input mono" style="width:76px;padding:8px;text-align:center;" min="1" max="365" onchange="updateSettings()">
       </div>
     </div>
 
-    <div class="sec-title">Ротація, Бекап та Передача</div>
+    <div class="sec-title">Передача справ і копії</div>
     <div class="card">
       <div class="card-actions" style="margin-top:0;flex-wrap:wrap;">
         <button class="btn btn-primary" style="flex:1 1 100%" onclick="openExportEncModal()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-          Шифрований бекап (.zgenc / Bluetooth)
+          Скинути копію (.zgenc / Bluetooth)
         </button>
         <button class="btn btn-secondary" onclick="triggerImportFile()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Імпорт (.zgenc / JSON)
+          Завантажити копію
         </button>
         <button class="btn btn-secondary" onclick="startScanner('qr_receive')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
@@ -176,11 +158,11 @@
       <div class="card-actions">
         <button class="btn btn-secondary" onclick="printAllStickers()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Усі QR-наліпки (А4)
+          Усі наліпки (А4)
         </button>
         <button class="btn btn-secondary" onclick="exportCSV()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Експорт CSV
+          Таблиця CSV
         </button>
       </div>
       <div class="card-actions hidden" id="rollbackRow">
@@ -189,7 +171,7 @@
       <input type="file" id="importFileInput" accept=".zgenc,.json" class="hidden" onchange="handleImportFile(event)">
     </div>
 
-    <div class="sec-title">Інструменти та Архів</div>
+    <div class="sec-title">Склад і архів</div>
     <div class="card">
       <div class="card-actions" style="margin-top:0;">
         <button class="btn btn-secondary" onclick="openArchiveModal()">
@@ -200,40 +182,37 @@
       </div>
       <div class="setting-row" style="margin-top:8px;">
         <div>
-          <div class="setting-label">Сховище IndexedDB</div>
+          <div class="setting-label">Локальна пам'ять</div>
           <div class="setting-sub mono" id="storageInfoSub">Перевірка...</div>
         </div>
         <span class="badge stock">100% OFFLINE</span>
       </div>
     </div>
 
-    <div class="sec-title">Екстрене очищення</div>
+    <div class="sec-title">Стерти все</div>
     <div class="card" style="border-color:var(--danger);">
-      <div class="card-meta" style="margin-top:0;margin-bottom:10px;">Незворотно знищує базу, журнал, фото та ключі шифрування на цьому пристрої.</div>
+      <div class="card-meta" style="margin-top:0;margin-bottom:10px;">Стирає базу, історію та фото з цього телефону без відновлення.</div>
       <button class="btn btn-danger btn-hold" data-hold="wipeAllData">
         <div class="hold-fill"></div>
         <span>
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-          Утримуйте 2 сек — Знищити базу
+          Затисни 2 сек — Стерти все
         </span>
       </button>
     </div>
   </section>
 </main>
 
-<!-- КНОПКА «+ ДОДАТИ» НА СКЛАДІ -->
 <button class="fab-add" id="fabAdd" onclick="openItemModal()">
   <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   Додати
 </button>
 
-<!-- UNDO TOAST (5 СЕК) -->
 <div class="undo-toast hidden" id="undoToast">
   <span id="undoText"></span>
   <button onclick="executeUndo()">Скасувати</button>
 </div>
 
-<!-- НИЖНЯ НАВІГАЦІЯ (5 СЛОТІВ) -->
 <nav class="bottom-nav">
   <button class="nav-item active" data-tab="stock" onclick="openTab('stock')">
     <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -259,18 +238,16 @@
     <span>Історія</span>
   </button>
   <button class="nav-item" data-tab="settings" onclick="openTab('settings')">
+    <span class="nav-dot hidden" id="navBackupDot"></span>
     <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     <span>Захист</span>
   </button>
 </nav>
 
-<!-- ==================== МОДАЛЬНІ ВІКНА ==================== -->
-
-<!-- 1. ДОДАТИ / РЕДАГУВАТИ МАЙНО -->
 <div class="modal" id="itemModal" data-guard="true">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 id="itemModalTitle">Нове майно</h2>
+      <h2 id="itemModalTitle">Нова річ</h2>
       <button class="icon-btn" onclick="closeModals(true)">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -306,10 +283,6 @@
         </div>
         <div id="snWarnBox" class="opsec-warn hidden"></div>
       </div>
-      <div class="field">
-        <label>Комплектність (через кому, необов'язково)</label>
-        <input class="input" id="fItemKit" placeholder="Напр. Акумулятор, Антена, Кліпса, Зарядне">
-      </div>
     </div>
 
     <div id="consumableFields" class="hidden">
@@ -319,32 +292,38 @@
           <input type="number" class="input mono" id="fItemQty" value="10" min="0">
         </div>
         <div class="field" style="flex:1;margin-bottom:0;">
-          <label>Мін. залишок (попередження)</label>
+          <label>Мін. залишок</label>
           <input type="number" class="input mono" id="fItemMinQty" value="3" min="0">
         </div>
       </div>
     </div>
 
-    <div class="field" style="margin-top:12px;">
-      <label>Примітка</label>
-      <input class="input" id="fItemNote" placeholder="Стан, особливості..." oninput="checkFieldOpsec('fItemNote','itemNoteOpsec')">
-      <div id="itemNoteOpsec" class="opsec-warn hidden"></div>
-    </div>
-
-    <div class="field">
-      <label>Фото стану (EXIF/GPS автоматично видаляються)</label>
-      <div class="row-flex" style="margin-bottom:0;align-items:center;">
-        <button class="btn btn-secondary" onclick="document.getElementById('fItemPhotoInput').click()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          Додати фото
-        </button>
-        <img id="fItemPhotoPrev" class="thumb-mini hidden" alt="Фото">
-        <button class="btn btn-danger btn-sq hidden" id="fItemPhotoClear" onclick="clearFormPhoto()" title="Прибрати фото">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+    <details class="more-box" id="itemMoreBox" style="margin-top:12px;">
+      <summary>Додатково (комплект, примітка, фото)</summary>
+      <div class="field" id="kitFieldWrap">
+        <label>Комплект (через кому)</label>
+        <input class="input" id="fItemKit" placeholder="Акумулятор, Антена, Кліпса...">
       </div>
-      <input type="file" id="fItemPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'item')">
-    </div>
+      <div class="field">
+        <label>Примітка</label>
+        <input class="input" id="fItemNote" placeholder="Стан, особливості..." oninput="checkFieldOpsec('fItemNote','itemNoteOpsec')">
+        <div id="itemNoteOpsec" class="opsec-warn hidden"></div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Фото стану (без геоданих)</label>
+        <div class="row-flex" style="margin-bottom:0;align-items:center;">
+          <button class="btn btn-secondary" onclick="document.getElementById('fItemPhotoInput').click()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Додати фото
+          </button>
+          <img id="fItemPhotoPrev" class="thumb-mini hidden" alt="Фото">
+          <button class="btn btn-danger btn-sq hidden" id="fItemPhotoClear" onclick="clearFormPhoto()" title="Прибрати фото">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <input type="file" id="fItemPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'item')">
+      </div>
+    </details>
 
     <div class="card-actions">
       <button class="btn btn-secondary" onclick="closeModals(true)">Скасувати</button>
@@ -360,14 +339,13 @@
       <div class="card-actions">
         <button class="btn btn-danger btn-hold" data-hold="writeOffItemFromEdit">
           <div class="hold-fill"></div>
-          <span>Утримуйте 2 сек — Списати / Втрачено</span>
+          <span>Затисни 2 сек — Списати</span>
         </button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 2. ВИДАЧА / ПЕРЕДАЧА МАЙНА -->
 <div class="modal" id="issueModal" data-guard="true">
   <div class="modal-content">
     <div class="modal-head">
@@ -385,11 +363,11 @@
       <input type="number" class="input mono" id="issueQtyInput" value="1" min="1">
     </div>
     <div id="issueKitBox" class="field hidden">
-      <label>Перевірка комплектності (зніміть галочку, якщо чогось немає)</label>
+      <label>Що в комплекті:</label>
       <div class="kit-list" id="issueKitList"></div>
     </div>
     <div class="field">
-      <label>Швидкі примітки</label>
+      <label>Швидко додати</label>
       <div class="quick-tags">
         <button class="qtag" onclick="appendNote('issueNote','Повний комплект')">Повний комплект</button>
         <button class="qtag" onclick="appendNote('issueNote','Заряд 100%')">Заряд 100%</button>
@@ -401,7 +379,7 @@
     </div>
     <div class="field">
       <div class="row-flex" style="margin-bottom:0;align-items:center;">
-        <button class="btn btn-secondary" onclick="document.getElementById('issuePhotoInput').click()">Оновити фото стану (без EXIF)</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('issuePhotoInput').click()">Додати фото стану</button>
         <img id="issuePhotoPrev" class="thumb-mini hidden" alt="Фото">
       </div>
       <input type="file" id="issuePhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'issue')">
@@ -413,7 +391,6 @@
   </div>
 </div>
 
-<!-- 3. ПОВЕРНЕННЯ НА СКЛАД -->
 <div class="modal" id="returnModal" data-guard="true">
   <div class="modal-content">
     <div class="modal-head">
@@ -423,7 +400,7 @@
       </button>
     </div>
     <div id="returnKitBox" class="field hidden">
-      <label>Перевірте комплект при поверненні</label>
+      <label>Комплект при поверненні:</label>
       <div class="kit-list" id="returnKitList"></div>
     </div>
     <div class="field">
@@ -437,12 +414,11 @@
     </div>
     <div class="card-actions">
       <button class="btn btn-secondary" onclick="closeModals(true)">Скасувати</button>
-      <button class="btn btn-primary" onclick="confirmReturn()">Прийняти на склад</button>
+      <button class="btn btn-primary" onclick="confirmReturn()">На склад</button>
     </div>
   </div>
 </div>
 
-<!-- 4. РЕМОНТ -->
 <div class="modal" id="repairModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -460,7 +436,6 @@
   </div>
 </div>
 
-<!-- 5. КАРТКА ПОЗИВНОГО -->
 <div class="modal" id="personModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -479,7 +454,6 @@
   </div>
 </div>
 
-<!-- 6. ШВИДКА МАСОВА ВИДАЧА НА ПОЗИВНОГО -->
 <div class="modal" id="bulkIssueModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -493,7 +467,6 @@
   </div>
 </div>
 
-<!-- 7. СКАНЕР -->
 <div class="modal" id="scanModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -513,7 +486,6 @@
   </div>
 </div>
 
-<!-- 8. ЗВІТ ІНВЕНТАРИЗАЦІЇ -->
 <div class="modal" id="auditReportModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -527,7 +499,6 @@
   </div>
 </div>
 
-<!-- 9. QR-НАЛІПКА -->
 <div class="modal" id="stickerModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -547,30 +518,28 @@
       <button class="btn btn-secondary" onclick="downloadStickerPng()">Зберегти PNG</button>
     </div>
     <div class="card-actions">
-      <button class="btn btn-secondary" onclick="openSingleItemQrTransfer()">Передати картку по QR (радіотиша)</button>
+      <button class="btn btn-secondary" onclick="openSingleItemQrTransfer()">Передати картку по QR</button>
     </div>
   </div>
 </div>
 
-<!-- 10. ПЕРЕДАЧА ПО QR (РАДІОТИША) -->
 <div class="modal" id="qrTransferModal">
   <div class="modal-content" style="text-align:center;">
     <div class="modal-head">
-      <h2 id="qrTransferTitle">Передача по QR (Радіотиша)</h2>
+      <h2 id="qrTransferTitle">Передача по QR</h2>
       <button class="icon-btn" onclick="stopQrTransfer()"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="qr-transfer-box" id="qrTransferSvg"></div>
     <div class="card-meta mono" id="qrTransferStatus" style="margin-bottom:12px;"></div>
-    <div class="card-meta" style="margin-bottom:12px;">На іншому телефоні: Захист → «Прийняти по QR» або головний сканер.</div>
+    <div class="card-meta" style="margin-bottom:12px;">На іншому телефоні відкрий сканер і наведи на екран.</div>
     <button class="btn btn-secondary" style="width:100%" onclick="stopQrTransfer()">Закрити</button>
   </div>
 </div>
 
-<!-- 11. НАЛАШТУВАННЯ PIN / ТРИВОЖНИЙ PIN -->
 <div class="modal" id="pinSetupModal">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 id="pinSetupTitle">Налаштування PIN (AES-256)</h2>
+      <h2 id="pinSetupTitle">Код доступу (PIN)</h2>
       <button class="icon-btn" onclick="closeModals(true)"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="card-meta" id="pinSetupDesc" style="margin-top:0;margin-bottom:12px;"></div>
@@ -592,26 +561,24 @@
   </div>
 </div>
 
-<!-- 12. ШИФРОВАНИЙ ЕКСПОРТ -->
 <div class="modal" id="exportEncModal">
   <div class="modal-content">
     <div class="modal-head">
       <h2>Шифрований бекап (.zgenc)</h2>
       <button class="icon-btn" onclick="closeModals(true)"><svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <div class="card-meta" style="margin-top:0;margin-bottom:12px;">Файл шифрується AES-256. Введіть спільний пароль підрозділу для передачі через Bluetooth / Quick Share / AirDrop.</div>
+    <div class="card-meta" style="margin-top:0;margin-bottom:12px;">Файл закривається паролем. Передай через Bluetooth, Quick Share або AirDrop.</div>
     <div class="field">
-      <label>Пароль для файлу (мін. 4 символи)</label>
+      <label>Пароль для файлу (від 4 символів)</label>
       <input type="password" class="input" id="exportPassInput" placeholder="Пароль передачі...">
     </div>
     <div class="card-actions">
-      <button class="btn btn-primary" onclick="runEncryptedExport(true)">Поділитися (Bluetooth)</button>
+      <button class="btn btn-primary" onclick="runEncryptedExport(true)">Передати (Bluetooth)</button>
       <button class="btn btn-secondary" onclick="runEncryptedExport(false)">Завантажити файл</button>
     </div>
   </div>
 </div>
 
-<!-- 13. ІМПОРТ З ПОРІВНЯННЯМ -->
 <div class="modal" id="importPreviewModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -629,7 +596,7 @@
     </div>
     <div id="importCompareBox" class="hidden">
       <div class="card" style="background:var(--bg);margin-bottom:12px;" id="importCompareStats"></div>
-      <div class="card-meta" style="margin-bottom:12px;">Перед застосуванням автоматично збережеться точка відкату.</div>
+      <div class="card-meta" style="margin-bottom:12px;">Перед заміною збережеться копія поточного стану — можна буде відкотити.</div>
       <div class="card-actions">
         <button class="btn btn-primary" onclick="applyPendingImport('merge')">Об'єднати (Merge)</button>
         <button class="btn btn-warn" onclick="applyPendingImport('replace')">Замінити все</button>
@@ -638,7 +605,6 @@
   </div>
 </div>
 
-<!-- 14. АРХІВ / КОШИК -->
 <div class="modal" id="archiveModal">
   <div class="modal-content">
     <div class="modal-head">
@@ -652,7 +618,6 @@
   </div>
 </div>
 
-<!-- 15. ПЕРЕГЛЯД ФОТО -->
 <div class="modal" id="photoViewModal" onclick="closeModals(true)">
   <div class="modal-content" style="text-align:center;" onclick="event.stopPropagation()">
     <img id="photoViewImg" style="max-width:100%;max-height:70vh;border-radius:8px;margin-bottom:12px;" alt="Фото стану">
@@ -660,7 +625,6 @@
   </div>
 </div>
 
-<!-- ПРИХОВАНА ОБЛАСТЬ ДЛЯ ДРУКУ (А4 НАЛІПКИ ТА АКТ) -->
 <div id="printArea"></div>
 
 <script src="./app.js"></script>
