@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кишеньковий завгосп — MVP</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#121412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="./html5-qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #121412;
+    --surface: #1c1f1c;
+    --border: #2e332e;
+    --text: #e8ece8;
+    --muted: #8a948a;
+    --accent: #6b8e23;
+    --accent-text: #ffffff;
+    --warn: #d97706;
+    --danger: #dc2626;
+  }
+  body.night-mode {
+    --bg: #000000;
+    --surface: #120404;
+    --border: #3d0c0c;
+    --text: #ef4444;
+    --muted: #991b1b;
+    --accent: #991b1b;
+    --accent-text: #ffcccc;
+    --warn: #b91c1c;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; display: inline; }
+  .badge-offline { font-size: 11px; padding: 3px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 12px; margin-left: 8px; }
+  .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; padding: 14px; text-align: center; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+  .row-flex { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-box { width: 100%; padding: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .card-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .status { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+  .status.stock { background: rgba(107, 142, 35, 0.2); color: #9acd32; border: 1px solid var(--accent); }
+  .status.issued { background: rgba(217, 119, 6, 0.2); color: #fbbf24; border: 1px solid var(--warn); }
+  body.night-mode .status.stock, body.night-mode .status.issued { background: transparent; color: var(--text); border-color: var(--border); }
+  .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  .btn-primary { background: var(--accent); color: var(--accent-text); }
+  .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .fab { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 572px; padding: 15px; background: var(--accent); color: var(--accent-text); border: none; border-radius: 10px; font-size: 15px; font-weight: 700; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; align-items: flex-end; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal-content { background: var(--surface); border-top: 2px solid var(--accent); width: 100%; max-width: 600px; padding: 20px 16px; border-radius: 16px 16px 0 0; }
+  .modal-content h2 { font-size: 17px; margin-bottom: 14px; text-transform: uppercase; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+  .field input, .field select { width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; }
+  .callsign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .callsign-btn { padding: 14px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .callsign-btn.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+  .export-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Завгосп</h1>
+    <span class="badge-offline">OFFLINE</span>
+  </div>
+  <button class="btn-icon" onclick="toggleNightMode()" id="themeBtn">🔴 Ніч</button>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('stock', this)">Склад</div>
+  <div class="tab" onclick="switchTab('people', this)">Позивні</div>
+  <div class="tab" onclick="switchTab('logs', this)">Історія</div>
+</div>
+
+<div class="container">
+  <div id="tab-stock">
+    <div class="row-flex">
+      <input type="text" class="search-box" id="searchInput" placeholder="Пошук за назвою, S/N або позивним..." oninput="renderStock()">
+      <button class="btn btn-secondary" style="flex:0 0 64px" onclick="startScanner('search')" title="Сканувати код">📷</button>
+    </div>
+    <div id="stockList"></div>
+  </div>
+
+  <div id="tab-people" class="hidden">
+    <div class="export-bar">
+      <input type="text" class="search-box" id="newCallsign" placeholder="Новий позивний...">
+      <button class="btn btn-primary" style="flex:0 0 110px" onclick="addPerson()">+ Додати</button>
+    </div>
+    <div id="peopleList"></div>
+  </div>
+
+  <div id="tab-logs" class="hidden">
+    <div class="export-bar">
+      <button class="btn btn-secondary" onclick="exportCSV()">Експорт CSV</button>
+      <button class="btn btn-secondary" onclick="exportJSON()">Бекап JSON</button>
+    </div>
+    <div id="logsList"></div>
+  </div>
+</div>
+
+<button class="fab" id="addBtn" onclick="openAddModal()">+ Додати майно</button>
+
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h2>Нова одиниця майна</h2>
+    <div class="field"><label>Назва</label><input id="itemName" placeholder="Напр. Motorola DP4400e"></div>
+    <div class="field"><label>Категорія</label>
+      <select id="itemCat">
+        <option>Зв'язок</option><option>Енергія</option><option>Оптика</option><option>Інструмент</option><option>Інше</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Серійний номер (S/N)</label>
+      <div class="row-flex" style="margin-bottom:0">
+        <input id="itemSn" placeholder="Необов'язково">
+        <button class="btn btn-secondary" style="flex:0 0 60px" onclick="startScanner('sn')" title="Сканувати S/N">📷</button>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveNewItem()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="issueModal">
+  <div class="modal-content">
+    <h2 id="issueTitle">Видача майна</h2>
+    <div class="callsign-grid" id="callsignPicker"></div>
+    <div class="field"><label>Примітка (стан, комплектність)</label><input id="issueNote" placeholder="Напр. Заряд 100%, без антени"></div>
+    <div class="card-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">Скасувати</button>
+      <button class="btn btn-primary" onclick="confirmIssue()">Підтвердити видачу</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="scanModal">
+  <div class="modal-content">
+    <h2>Сканування QR / Штрихкоду</h2>
+    <div id="reader" style="width:100%; border-radius:8px; overflow:hidden; margin-bottom:12px;"></div>
+    <button class="btn btn-secondary" style="width:100%" onclick="stopScanner()">Закрити камеру</button>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js');
+    });
+  }
+
+  const defaultData = {
+    items: [
+      { id: 1, name: "Motorola DP4400e", cat: "Зв'язок", sn: "42170469", holder: null, note: "Заряд 100%" },
+      { id: 2, name: "EcoFlow Delta 2", cat: "Енергія", sn: "EF-02-9904", holder: "Сокіл", note: "З кабелем 220В" },
+      { id: 3, name: "Starlink Mini", cat: "Зв'язок", sn: "SLM-0842", holder: null, note: "Повний комплект" }
+    ],
+    people: ["Сокіл", "Грім", "Беркут", "Махно"],
+    logs: [
+      { time: new Date().toLocaleString('uk-UA'), text: "Видано: EcoFlow Delta 2 → Сокіл (З кабелем 220В)" }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem('zavgosp_db')) || defaultData;
+  let activeItemId = null;
+  let selectedCallsign = null;
+  let html5QrCode = null;
+  let scanTarget = 'search';
+
+  function saveDB() { localStorage.setItem('zavgosp_db', JSON.stringify(db)); }
+
+  function toggleNightMode() {
+    document.body.classList.toggle('night-mode');
+    const isNight = document.body.classList.contains('night-mode');
+    document.getElementById('themeBtn').textContent = isNight ? '🟢 Тактика' : '🔴 Ніч';
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['stock', 'people', 'logs'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.getElementById('addBtn').style.display = tab === 'stock' ? 'block' : 'none';
+    renderAll();
+  }
+
+  function renderStock() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const list = document.getElementById('stockList');
+    const filtered = db.items.filter(i =>
+      i.name.toLowerCase().includes(q) || (i.sn && i.sn.toLowerCase().includes(q)) || (i.holder && i.holder.toLowerCase().includes(q))
+    );
+    list.innerHTML = filtered.map(i => `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-title">${i.name}</div>
+            <div class="card-meta">${i.cat} ${i.sn ? '• S/N: ' + i.sn : ''} ${i.note ? '• ' + i.note : ''}</div>
+          </div>
+          <span class="status ${i.holder ? 'issued' : 'stock'}">${i.holder ? 'Видано: ' + i.holder : 'На складі'}</span>
+        </div>
+        <div class="card-actions">
+          ${i.holder
+            ? `<button class="btn btn-secondary" onclick="returnItem(${i.id})">Повернути на склад</button>`
+            : `<button class="btn btn-primary" onclick="openIssueModal(${i.id})">Видати</button>`
+          }
+        </div>
+      </div>
+    `).join('') || '<div class="card-meta" style="text-align:center;padding:20px;">Нічого не знайдено</div>';
+  }
+
+  function renderPeople() {
+    const list = document.getElementById('peopleList');
+    list.innerHTML = db.people.map(p => {
+      const held = db.items.filter(i => i.holder === p);
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">${p}</div>
+            <span class="status ${held.length ? 'issued' : 'stock'}">На руках: ${held.length}</span>
+          </div>
+          <div class="card-meta">${held.length ? held.map(h => h.name).join(', ') : 'Майна немає'}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderLogs() {
+    document.getElementById('logsList').innerHTML = db.logs.map(l => `
+      <div class="card">
+        <div class="card-meta">${l.time}</div>
+        <div style="margin-top:4px;font-size:14px;">${l.text}</div>
+      </div>
+    `).join('');
+  }
+
+  function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+  function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+  function saveNewItem() {
+    const name = document.getElementById('itemName').value.trim();
+    if (!name) return;
+    db.items.unshift({
+      id: Date.now(), name, cat: document.getElementById('itemCat').value,
+      sn: document.getElementById('itemSn').value.trim(), holder: null, note: ''
+    });
+    db.logs.unshift({ time: new Date().toLocaleString('uk-UA'), text: `Додано на склад: ${name}` });
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemSn').value = '';
+    saveDB(); closeModals(); renderAll();
+  }
+
+  function openIssueModal(id) {
+    activeItemId = id;
+    selectedCallsign = db.people[0] || null;
+    const item = db.items.find(i => i.id === id);
+    document.getElementById('issueTitle').textContent = `Видати: ${item.name}`;
+    document.getElementById('issueNote').value = '';
+    renderCallsignPicker();
+    document.getElementById('issueModal').classList.add('open');
+  }
+
+  function renderCallsignPicker() {
+    document.getElementById('callsignPicker').innerHTML = db.people.map(p => `
+      <button class="callsign-btn ${p === selectedCallsign ? 'selected' : ''}" onclick="selectedCallsign='${p}';renderCallsignPicker()">${p}</button>
+    `).join('');
+  }
+
+  function confirmIssue() {
+    if (!selectedCallsign) return;
+    const item = db.items.find(i => i.id === activeItemId);
+    const note = document.getElementById('issueNote').value.trim();
+    item.holder = selectedCallsign;
+    if (note) item.note = note;
+    db.logs.unshift({ time: new Date().toLocaleString('uk-UA'), text: `Видано: ${item.name} → ${selectedCallsign} ${note ? '(' + note + ')' : ''}` });
+    saveDB(); closeModals(); renderAll();
+  }
+
+  function returnItem(id) {
+    const item = db.items.find(i => i.id === id);
+    const prev = item.holder;
+    item.holder = null;
+    db.logs.unshift({ time: new Date().toLocaleString('uk-UA'), text: `Повернуто на склад: ${item.name} (від ${prev})` });
+    saveDB(); renderAll();
+  }
+
+  function addPerson() {
+    const val = document.getElementById('newCallsign').value.trim();
+    if (!val || db.people.includes(val)) return;
+    db.people.push(val);
+    document.getElementById('newCallsign').value = '';
+    saveDB(); renderAll();
+  }
+
+  function startScanner(target) {
+    if (typeof Html5Qrcode === 'undefined') {
+      alert("Файл html5-qrcode.min.js не знайдено в репозиторії.");
+      return;
+    }
+    scanTarget = target;
+    document.getElementById('scanModal').classList.add('open');
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      (decodedText) => {
+        if (navigator.vibrate) navigator.vibrate(100);
+        if (scanTarget === 'search') {
+          document.getElementById('searchInput').value = decodedText;
+          renderStock();
+        } else if (scanTarget === 'sn') {
+          document.getElementById('itemSn').value = decodedText;
+        }
+        stopScanner();
+      },
+      () => {}
+    ).catch(() => {
+      alert("Немає доступу до камери. Перевірте дозволи браузера та HTTPS.");
+      stopScanner();
+    });
+  }
+
+  function stopScanner() {
+    if (html5QrCode && html5QrCode.isScanning) {
+      html5QrCode.stop().then(() => {
+        html5QrCode.clear();
+        document.getElementById('scanModal').classList.remove('open');
+      });
+    } else {
+      document.getElementById('scanModal').classList.remove('open');
+    }
+  }
+
+  function exportCSV() {
+    const rows = [["Назва", "Категорія", "S/N", "Статус", "Примітка"], ...db.items.map(i => [i.name, i.cat, i.sn, i.holder || "На складі", i.note])];
+    const csv = "\uFEFF" + rows.map(r => r.map(v => `"${v || ''}"`).join(";")).join("\n");
+    downloadFile(csv, "zavgosp_sklad.csv", "text/csv;charset=utf-8;");
+  }
+
+  function exportJSON() {
+    downloadFile(JSON.stringify(db, null, 2), "zavgosp_backup.json", "application/json");
+  }
+
+  function downloadFile(content, filename, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = filename; a.click();
+  }
+
+  function renderAll() { renderStock(); renderPeople(); renderLogs(); }
+  renderAll();
+</script>
+</body>
+</html>

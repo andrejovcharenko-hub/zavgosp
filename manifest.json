@@ -1,0 +1,18 @@
+{
+  "name": "Кишеньковий завгосп",
+  "short_name": "Завгосп",
+  "description": "Тактичний офлайн-облік майна підрозділу",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121412",
+  "theme_color": "#121412",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
