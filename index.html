@@ -4,11 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Кишеньковий завгосп — MVP</title>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#121412">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="./html5-qrcode.min.js"></script>
 <style>
   :root {
     --bg: #121412;
@@ -33,17 +28,16 @@
     --danger: #dc2626;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-  header h1 { font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; display: inline; }
+  header h1 { font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; }
   .badge-offline { font-size: 11px; padding: 3px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 12px; margin-left: 8px; }
   .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
   .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
   .tab { flex: 1; padding: 14px; text-align: center; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
   .tab.active { color: var(--text); border-bottom-color: var(--accent); }
   .container { padding: 14px; max-width: 600px; margin: 0 auto; }
-  .row-flex { display: flex; gap: 8px; margin-bottom: 14px; }
-  .search-box { width: 100%; padding: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; }
+  .search-box { width: 100%; padding: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; margin-bottom: 14px; font-size: 15px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
   .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .card-title { font-size: 16px; font-weight: 700; }
@@ -88,22 +82,22 @@
 </div>
 
 <div class="container">
+  <!-- ВКЛАДКА: СКЛАД -->
   <div id="tab-stock">
-    <div class="row-flex">
-      <input type="text" class="search-box" id="searchInput" placeholder="Пошук за назвою, S/N або позивним..." oninput="renderStock()">
-      <button class="btn btn-secondary" style="flex:0 0 64px" onclick="startScanner('search')" title="Сканувати код">📷</button>
-    </div>
+    <input type="text" class="search-box" id="searchInput" placeholder="Пошук за назвою, S/N або позивним..." oninput="renderStock()">
     <div id="stockList"></div>
   </div>
 
+  <!-- ВКЛАДКА: ПОЗИВНІ -->
   <div id="tab-people" class="hidden">
     <div class="export-bar">
-      <input type="text" class="search-box" id="newCallsign" placeholder="Новий позивний...">
+      <input type="text" class="search-box" id="newCallsign" placeholder="Новий позивний..." style="margin-bottom:0">
       <button class="btn btn-primary" style="flex:0 0 110px" onclick="addPerson()">+ Додати</button>
     </div>
     <div id="peopleList"></div>
   </div>
 
+  <!-- ВКЛАДКА: ІСТОРІЯ ТА ЕКСПОРТ -->
   <div id="tab-logs" class="hidden">
     <div class="export-bar">
       <button class="btn btn-secondary" onclick="exportCSV()">Експорт CSV</button>
@@ -115,6 +109,7 @@
 
 <button class="fab" id="addBtn" onclick="openAddModal()">+ Додати майно</button>
 
+<!-- МОДАЛКА: ДОДАТИ МАЙНО -->
 <div class="modal" id="addModal">
   <div class="modal-content">
     <h2>Нова одиниця майна</h2>
@@ -124,13 +119,7 @@
         <option>Зв'язок</option><option>Енергія</option><option>Оптика</option><option>Інструмент</option><option>Інше</option>
       </select>
     </div>
-    <div class="field">
-      <label>Серійний номер (S/N)</label>
-      <div class="row-flex" style="margin-bottom:0">
-        <input id="itemSn" placeholder="Необов'язково">
-        <button class="btn btn-secondary" style="flex:0 0 60px" onclick="startScanner('sn')" title="Сканувати S/N">📷</button>
-      </div>
-    </div>
+    <div class="field"><label>Серійний номер (S/N)</label><input id="itemSn" placeholder="Необов'язково"></div>
     <div class="card-actions">
       <button class="btn btn-secondary" onclick="closeModals()">Скасувати</button>
       <button class="btn btn-primary" onclick="saveNewItem()">Зберегти</button>
@@ -138,6 +127,7 @@
   </div>
 </div>
 
+<!-- МОДАЛКА: ВИДАТИ МАЙНО -->
 <div class="modal" id="issueModal">
   <div class="modal-content">
     <h2 id="issueTitle">Видача майна</h2>
@@ -150,21 +140,7 @@
   </div>
 </div>
 
-<div class="modal" id="scanModal">
-  <div class="modal-content">
-    <h2>Сканування QR / Штрихкоду</h2>
-    <div id="reader" style="width:100%; border-radius:8px; overflow:hidden; margin-bottom:12px;"></div>
-    <button class="btn btn-secondary" style="width:100%" onclick="stopScanner()">Закрити камеру</button>
-  </div>
-</div>
-
 <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js');
-    });
-  }
-
   const defaultData = {
     items: [
       { id: 1, name: "Motorola DP4400e", cat: "Зв'язок", sn: "42170469", holder: null, note: "Заряд 100%" },
@@ -180,8 +156,6 @@
   let db = JSON.parse(localStorage.getItem('zavgosp_db')) || defaultData;
   let activeItemId = null;
   let selectedCallsign = null;
-  let html5QrCode = null;
-  let scanTarget = 'search';
 
   function saveDB() { localStorage.setItem('zavgosp_db', JSON.stringify(db)); }
 
@@ -308,6 +282,1151 @@
     saveDB(); renderAll();
   }
 
+  function exportCSV() {
+    const rows = [["Назва", "Категорія", "S/N", "Статус", "Примітка"], ...db.items.map(i => [i.name, i.cat, i.sn, i.holder || "На складі", i.note])];
+    const csv = "\uFEFF" + rows.map(r => r.map(v => `"${v || ''}"`).join(";")).join("\n");
+    downloadFile(csv, "zavgosp_sklad.csv", "text/csv;charset=utf-8;");
+  }
+
+  function exportJSON() {
+    downloadFile(JSON.stringify(db, null, 2), "zavgosp_backup.json", "application/json");
+  }
+
+  function downloadFile(content, filename, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = filename; a.click();
+  }
+
+  function renderAll() { renderStock(); renderPeople(); renderLogs(); }
+  renderAll();
+</script>
+</body>
+</html>
+Хочете перетворити цей файл на повноцінне PWA з іконкою на робочий екран та сканером QR-кодів?
+
+Так
+Так, покажи як перетворити цей HTML-прототип «Кишенькового завгоспа» на повноцінне офлайн PWA (manifest.json + service-worker.js) і додати сканер QR/штрихкодів.
+
+Щоб перетворити прототип на повноцінний офлайн-PWA зі сканером, потрібно розбити проєкт на 4 файли в одній папці та зберегти бібліотеку сканера локально (щоб застосунок не залежав від інтернету та зовнішніх CDN).
+
+1. Структура папки проєкту
+Створіть папку zavgosp/ і покладіть туди такі файли:
+
+Directory tree
+
+Tree
+
+Код
+
+zavgosp/
+
+Copy path
+
+index.html (ваш оновлений прототип)
+
+Copy path
+
+manifest.json (налаштування іконки та повноекранного режиму)
+
+Copy path
+
+service-worker.js (кешування для 100% роботи в режимі «У літаку»)
+
+Copy path
+
+html5-qrcode.min.js (локальна копія бібліотеки сканера)
+
+Copy path
+
+icon-512.png (іконка застосунку 512×512 px)
+
+Copy path
+Де взяти html5-qrcode.min.js: завантажте один раз файл html5-qrcode.min.js з офіційного репозиторію mebjas/html5-qrcode (або через [unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)) і збережіть його поруч з index.html. Так сканер працюватиме без інтернету.
+
+2. Файл manifest.json
+Цей файл дозволяє встановити застосунок на робочий екран Android/iOS без адресного рядка браузера.
+
+JSON
+
+Tree
+
+Код
+
+{
+
+Copy path
+name
+:
+"Кишеньковий завгосп"
+
+Copy path
+short_name
+:
+"Завгосп"
+
+Copy path
+description
+:
+"Тактичний офлайн-облік майна підрозділу"
+
+Copy path
+start_url
+:
+"./index.html"
+
+Copy path
+display
+:
+"standalone"
+
+Copy path
+orientation
+:
+"portrait"
+
+Copy path
+background_color
+:
+"#121412"
+
+Copy path
+theme_color
+:
+"#121412"
+
+Copy path
+
+icons
+:
+[
+
+Copy path
+
+0
+:
+{
+
+Copy path
+src
+:
+"./icon-512.png"
+
+Copy path
+sizes
+:
+"512x512"
+
+Copy path
+type
+:
+"image/png"
+
+Copy path
+purpose
+:
+"any maskable"
+
+Copy path
+3. Файл service-worker.js
+Забезпечує стратегію Cache-First: після першого відкриття всі файли зберігаються в пам'яті телефону, і застосунок миттєво відкривається навіть у режимі «У літаку».
+
+JavaScript
+const CACHE_NAME = 'zavgosp-v1.1';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './html5-qrcode.min.js',
+  './icon-512.png'
+];
+
+// Встановлення та кешування всіх файлів
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+// Очищення старого кешу при оновленні версії
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+// Віддача файлів виключно з кешу (100% офлайн)
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((cached) => cached || fetch(e.request))
+  );
+});
+4. Оновлення index.html (PWA + Сканер QR/штрихкодів)
+Додайте ці 3 блоки у ваш файл index.html (перейменований zavgosp.html).
+
+А. У <head> підключіть маніфест, iOS-налаштування та локальний сканер:
+HTML
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#121412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="./html5-qrcode.min.js"></script>
+Б. Додайте кнопки сканера та модальне вікно камери в <body>:
+Поруч із полем пошуку (#searchInput) додайте кнопку «📷 Скан» для миттєвого пошуку майна за штрихкодом/QR:
+
+HTML
+<div style="display:flex; gap:8px; margin-bottom:14px;">
+  <input type="text" class="search-box" id="searchInput" style="margin-bottom:0" placeholder="Пошук або S/N..." oninput="renderStock()">
+  <button class="btn btn-secondary" style="flex:0 0 80px" onclick="startScanner('search')">📷</button>
+</div>
+У модалці додавання майна біля поля #itemSn так само додайте кнопку onclick="startScanner('sn')", щоб не вводити серійний номер вручну.
+
+Перед закриваючим тегом </body> додайте модальне вікно для камери:
+
+HTML
+<div class="modal" id="scanModal">
+  <div class="modal-content">
+    <h2>Сканування QR / Штрихкоду</h2>
+    <div id="reader" style="width:100%; border-radius:8px; overflow:hidden; margin-bottom:12px;"></div>
+    <button class="btn btn-secondary" style="width:100%" onclick="stopScanner()">Закрити камеру</button>
+  </div>
+</div>
+В. У <script> додайте реєстрацію Service Worker та логіку сканера:
+JavaScript
+// 1. Реєстрація офлайн-режиму (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js');
+  });
+}
+
+// 2. Логіка сканера QR та 1D-штрихкодів (Code128, EAN, QR)
+let html5QrCode = null;
+let scanTarget = 'search'; // 'search' або 'sn'
+
+function startScanner(target) {
+  scanTarget = target;
+  document.getElementById('scanModal').classList.add('open');
+
+  html5QrCode = new Html5Qrcode("reader");
+  html5QrCode.start(
+    { facingMode: "environment" }, // задня камера
+    { fps: 10, qrbox: { width: 250, height: 150 } },
+    (decodedText) => {
+      // Успішне зчитування + вібрація (якщо підтримує телефон)
+      if (navigator.vibrate) navigator.vibrate(100);
+      
+      if (scanTarget === 'search') {
+        document.getElementById('searchInput').value = decodedText;
+        renderStock();
+      } else if (scanTarget === 'sn') {
+        document.getElementById('itemSn').value = decodedText;
+      }
+      stopScanner();
+    },
+    () => {} // ігноруємо порожні кадри
+  ).catch(err => {
+    alert("Немає доступу до камери. Переконайтеся, що сайт відкрито через HTTPS.");
+    stopScanner();
+  });
+}
+
+function stopScanner() {
+  if (html5QrCode && html5QrCode.isScanning) {
+    html5QrCode.stop().then(() => {
+      html5QrCode.clear();
+      document.getElementById('scanModal').classList.remove('open');
+    });
+  } else {
+    document.getElementById('scanModal').classList.remove('open');
+  }
+}
+5. Важливий нюанс запуску (HTTPS)
+Браузери блокують і Service Worker, і доступ до камери, якщо просто відкрити index.html як локальний файл (file://...). Щоб усе запрацювало на телефоні:
+
+Задеплойте папку на безкоштовний HTTPS-хостинг — найпростіше через Cloudflare Pages або GitHub Pages (завантажте 5 файлів і отримайте постійне посилання https://...).
+
+Встановіть на телефон:
+
+Android (Chrome): відкрийте посилання → меню (три крапки) → «Додати на головний екран» / «Встановити додаток».
+
+iOS (Safari): відкрийте посилання → кнопка «Поділитися» → «На початковий екран».
+
+Перевірте офлайн: увімкніть режим «У літаку» та відкрийте іконку з робочого столу — застосунок і сканер працюватимуть повністю автономно.
+
+Хочете, щоб я підготував також простий генератор QR-наліпок для друку прямо всередині цього застосунку (щоб можна було роздрукувати коди на звичайному принтері й наклеїти на рації чи зарядні станції)?
+
+а можно це зробити на гітхаб створити всі ці файли?
+
+Так, це ідеальний варіант. На GitHub можна створити всі файли прямо в браузері (або завантажити готовою папкою) і за 2 хвилини увімкнути безкоштовний GitHub Pages, який автоматично дасть HTTPS — обов'язкову умову для роботи камери та офлайн-режиму PWA.
+
+Прямого доступу до вашого акаунту GitHub я не маю, тому пушити файли за вас не зможу, але ви зробите це за 5 хвилин:
+
+Покрокова інструкція для GitHub
+Створіть репозиторій: на github.com натисніть + → New repository, назвіть його, наприклад, zavgosp, оберіть Public (для безкоштовного GitHub Pages) і натисніть Create repository.
+
+Додайте файли:
+
+Натисніть uploading an existing file (якщо завантажуєте файли з комп'ютера) або creating a new file (якщо створюєте по одному прямо в браузері).
+
+Покладіть у корінь репозиторію: index.html, manifest.json, service-worker.js, html5-qrcode.min.js та icon-512.png.
+
+Натисніть Commit changes.
+
+Увімкніть GitHub Pages:
+
+Перейдіть у Settings (налаштування репозиторію) → ліворуч оберіть Pages.
+
+У блоці Branch оберіть main та папку / (root) → натисніть Save.
+
+Отримайте посилання: через 1–2 хвилини оновіть сторінку Settings → Pages. Згори з'явиться ваше HTTPS-посилання формату [https://ваш-логін.github.io/zavgosp/](https://ваш-логін.github.io/zavgosp/). Відкрийте його з телефону та додайте на головний екран.
+
+Нюанс із html5-qrcode.min.js та іконкою
+Якщо створювати файли вручну в браузері, найзручніше спочатку завантажити на комп'ютер файл html5-qrcode.min.js і будь-яку квадратну іконку icon-512.png, а потім просто перетягнути всі 5 файлів разом через Upload files.
+
+Також для service-worker.js на GitHub Pages переконайтеся, що всі шляхи починаються з ./ (як у коді вище), а не з / — інакше кешування не знайде файли в підпапці /zavgosp/.
+
+Зібрати для вас готовий ZIP-архів із уже об'єднаним index.html (зі сканером і PWA), manifest.json, service-worker.js та згенерованою іконкою, щоб вам залишилося лише завантажити їх на GitHub?
+
+давай с початку і покроково
+
+https://lh3.googleusercontent.com/gg/AATV_T7w_ug4ryoDf6H8Uo2iMrjoDnOwRFruM1BJfyrjubrUn1NawSNoYEQBRXDDRWvO1_sxWwHRL-1bEa3XUQD8p32XkKsvpBxaGqW_axZTzF5x9TJI8me6WMKTlqcxEMQ15RbZiWNehw8fVjt1cz1Z5s5Cn5Pl_UjxHH9uD0otnPs4uxFnnRIWqsEs5YRGZ7nrp-QxXIXiFDME66_NbtxIiD8qV-luKd0JGcJgC5pMXKew-7Y4QgI1FE1LGDVNkmzH7wijlzixKAo8K4nMnMH6xVZFxP524dF3OeKXcRXa1FO85fl9p4Qan2iQw0JSpgfktbnLG6O-cOuExoU_PuhPkM-B=s1600
+Репозиторій zavgosp уже створено, тож залишилося завантажити файли й увімкнути GitHub Pages. Я вже зібрав 4 готові файли (index.html зі сканером і PWA, manifest.json, service-worker.js та іконку icon-512.png) в один архів:
+
+Значок ZIP
+zavgosp_pwa
+ ZIP 
+Покроковий запуск
+Розпакуйте архів: завантажте zavgosp_pwa.zip вище й розпакуйте його в окрему папку на комп'ютері (усередині буде 4 файли).
+
+Збережіть бібліотеку сканера: перейдіть на вашу вже відкриту вкладку [unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)... (якщо там відкритий текст коду) і натисніть Ctrl + S (або Cmd + S на Mac). Збережіть файл у ту саму розпаковану папку під точною назвою html5-qrcode.min.js.
+
+Перевірка: у папці має лежати рівно 5 файлів: index.html, manifest.json, service-worker.js, icon-512.png, html5-qrcode.min.js.
+
+Завантажте файли на GitHub:
+
+На вашому поточному екрані GitHub (у блоці Quick setup) натисніть синє посилання uploading an existing file.
+
+Перетягніть усі 5 файлів із папки в область завантаження.
+
+Прокрутіть сторінку вниз і натисніть зелену кнопку Commit changes.
+
+Увімкніть GitHub Pages (HTTPS):
+
+У верхньому меню репозиторію перейдіть у Settings → у лівому меню натисніть Pages.
+
+У розділі Build and deployment → Branch змініть None на main, залиште / (root) і натисніть Save.
+
+Відкрийте на телефоні:
+
+Зачекайте 1–2 хвилини та оновіть сторінку Settings → Pages. Згори з'явиться готове посилання:
+[https://andrejovcharenko-hub.github.io/zavgosp/](https://andrejovcharenko-hub.github.io/zavgosp/)
+
+Відкрийте його в браузері на смартфоні → меню браузера → «Додати на головний екран» (або «Встановити додаток»).
+
+Коли завантажите файли й увімкнете Pages, напишіть — перевіримо, чи коректно запрацювали сканер і офлайн-режим.
+
+так?
+
+Майже ідеально! Усі 5 файлів на місці, але є одна дрібниця, яку треба виправити, щоб запрацював сканер:
+
+У першого файлу додалося зайве розширення .txt:
+html5-qrcode.min.js.txt → має бути html5-qrcode.min.js
+
+Як виправити прямо на GitHub (за 15 секунд):
+Натисніть на файл html5-qrcode.min.js.txt у списку.
+
+Праворуч вгорі над кодом натисніть іконку олівця (Edit this file).
+
+У полі з назвою файлу (зверху) просто зітріть .txt, щоб залишилося html5-qrcode.min.js.
+
+Натисніть зелену кнопку Commit changes... → Commit changes.
+
+Останній крок — увімкнути сайт (GitHub Pages):
+Натисніть вкладку Settings (верхнє меню справа).
+
+У лівому меню оберіть Pages.
+
+У блоці Branch оберіть main, залиште / (root) і натисніть Save.
+
+Через 1–2 хвилини застосунок запрацює за адресою:
+[https://andrejovcharenko-hub.github.io/zavgosp/](https://andrejovcharenko-hub.github.io/zavgosp/)
+
+Спробуйте відкрити його з телефону й перевірити сканер!
+
+коли сканую штріхк од, товоно підтягує тільки код
+
+Так і має бути — сам штрихкод фізично містить лише набір цифр або літер (серійний номер чи артикул), назва товару в ньому не зашита. А оскільки застосунок на 100% офлайн, він не шукає цей код в інтернеті.
+
+Як цим користуватися правильно:
+Перший раз (прийом на склад): натискаєте «+ Додати майно», вводите назву вручну (наприклад, Motorola DP4400e), а в полі S/N натискаєте 📷 і скануєте штрихкод із корпусу — код автоматично підставиться без ручного набору.
+
+Усі наступні рази (видача / повернення): скануєте цей самий штрихкод через 📷 у верхньому пошуку — застосунок миттєво знаходить уже збережену картку речі, і ви в один клік натискаєте «Видати» або «Повернути».
+
+(До речі, на скриншоті в адресному рядку вже з'явилася кнопка «Установити» — PWA і сканер запрацювали коректно.)
+
+Як можна зробити ще зручніше:
+Розумне сканування невідомого коду: якщо відсканувати на головному екрані штрихкод, якого ще немає на складі, застосунок не просто покаже «Нічого не знайдено», а одразу запропонує кнопку «+ Додати нове майно з цим S/N» (і автоматично підставить код у форму).
+
+Власні QR-наліпки: додати кнопку, яка генерує QR-код із назвою та S/N для друку на принтері.
+
+Додати в index.html функцію автоматичного додавання невідомого штрихкоду при скануванні?
+
+так+ власні наліпки
+
+Оновлені файли index.html та service-worker.js (версія v1.2) готові:
+
+Значок HTML
+index
+ HTML 
+Значок JS
+service-worker
+ JS 
+Що додано (100% офлайн, без зовнішніх бібліотек)
+Розумне сканування невідомого коду: якщо відсканувати штрихкод або QR, якого ще немає на складі, замість порожнього списку з'явиться кнопка «+ Додати майно з цим S/N» — код автоматично підставиться у форму створення, залишиться лише ввести назву. Поруч із пошуком також з'явилася кнопка ✕ для швидкого скидання.
+
+Власні QR-наліпки (вбудований офлайн-генератор):
+
+На кожній картці майна з'явилася кнопка 🏷️ QR — відкриває готову наліпку (QR-код із S/N + назва + категорія). Якщо у речі не було S/N, застосунок автоматично згенерує інвентарний код формату ZG-XXXXXX.
+
+Наліпку можна роздрукувати або зберегти як PNG (наприклад, для термопринтера чи друку з телефону).
+
+У вкладці «Історія» додано кнопку «🖨️ Друк усіх QR-наліпок (А4)» — формує чистий аркуш А4 по 3 наліпки в ряд із лініями відрізу.
+
+Як оновити на GitHub (30 секунд)
+Завантажте обидва файли вище (index.html і service-worker.js).
+
+Відкрийте ваш репозиторій [github.com/andrejovcharenko-hub/zavgosp](https://github.com/andrejovcharenko-hub/zavgosp) → натисніть Add file → Upload files.
+
+Перетягніть обидва файли (вони автоматично замінять старі) і натисніть Commit changes.
+
+Через 1–2 хвилини оновіть сторінку [https://andrejovcharenko-hub.github.io/zavgosp/](https://andrejovcharenko-hub.github.io/zavgosp/) (натисніть Ctrl + Shift + R на комп'ютері або двічі перезавантажте на телефоні), щоб підтягнувся новий кеш v1.2.
+
+і ще кнпка сканування показує символ фотоапарата. потрібно інший симфол більш зрозумілий.
+
+Замінив іконку фотоапарата 📷 на чіткий SVG-символ сканера штрихкодів (рамка прицілу зі смугами штрихкоду та горизонтальною лінією сканування) на обох кнопках — у пошуку та у формі додавання майна. Версію кешу оновлено до v1.3.
+
+Значок HTML
+index
+ HTML 
+Значок JS
+service-worker
+const CACHE_NAME = 'zavgosp-v1.3';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './html5-qrcode.min.js',
+  './icon-512.png'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((cached) => cached || fetch(e.request))
+  );
+});
+Як оновити:
+
+Завантажте ці два файли (index.html та service-worker.js) у ваш репозиторій zavgosp через Add file → Upload files → Commit changes.
+
+Через 1–2 хвилини натисніть Ctrl + Shift + R на сторінці сайту, щоб браузер підтягнув нову версію замість старого кешу (у заголовку вкладки з'явиться v1.3).
+
+
+
+
+
+
+
+Gemini – це штучний інтелект, і він може помилятися.
+
+Evaluating clear interface icons
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кишеньковий завгосп — v1.3</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#121412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="./html5-qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #121412;
+    --surface: #1c1f1c;
+    --border: #2e332e;
+    --text: #e8ece8;
+    --muted: #8a948a;
+    --accent: #6b8e23;
+    --accent-text: #ffffff;
+    --warn: #d97706;
+    --danger: #dc2626;
+  }
+  body.night-mode {
+    --bg: #000000;
+    --surface: #120404;
+    --border: #3d0c0c;
+    --text: #ef4444;
+    --muted: #991b1b;
+    --accent: #991b1b;
+    --accent-text: #ffcccc;
+    --warn: #b91c1c;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; display: inline; }
+  .badge-offline { font-size: 11px; padding: 3px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 12px; margin-left: 8px; }
+  .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; padding: 14px; text-align: center; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+  .row-flex { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-box { width: 100%; padding: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .card-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .status { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+  .status.stock { background: rgba(107, 142, 35, 0.2); color: #9acd32; border: 1px solid var(--accent); }
+  .status.issued { background: rgba(217, 119, 6, 0.2); color: #fbbf24; border: 1px solid var(--warn); }
+  body.night-mode .status.stock, body.night-mode .status.issued { background: transparent; color: var(--text); border-color: var(--border); }
+  .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  .btn-primary { background: var(--accent); color: var(--accent-text); }
+  .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-qr { flex: 0 0 64px; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .fab { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 572px; padding: 15px; background: var(--accent); color: var(--accent-text); border: none; border-radius: 10px; font-size: 15px; font-weight: 700; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; align-items: flex-end; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal-content { background: var(--surface); border-top: 2px solid var(--accent); width: 100%; max-width: 600px; padding: 20px 16px; border-radius: 16px 16px 0 0; max-height: 90vh; overflow-y: auto; }
+  .modal-content h2 { font-size: 17px; margin-bottom: 14px; text-transform: uppercase; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+  .field input, .field select { width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; }
+  .callsign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .callsign-btn { padding: 14px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .callsign-btn.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+  .export-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hidden { display: none; }
+
+  /* Прев'ю наліпки */
+  .sticker-preview {
+    background: #ffffff;
+    color: #000000;
+    border: 2px dashed #333333;
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .sticker-qr { flex: 0 0 110px; width: 110px; height: 110px; }
+  .sticker-qr svg { width: 100%; height: 100%; display: block; }
+  .sticker-info { flex: 1; min-width: 0; }
+  .sticker-title { font-size: 16px; font-weight: 800; line-height: 1.2; word-break: break-word; color: #000; }
+  .sticker-sn { font-size: 13px; font-family: monospace; font-weight: 700; margin-top: 6px; color: #111; }
+  .sticker-cat { font-size: 11px; text-transform: uppercase; color: #444; margin-top: 4px; }
+
+  /* Область друку (прихована на екрані, видима при друці) */
+  #printArea { display: none; }
+
+  @media print {
+    body * { visibility: hidden; }
+    body { background: #fff !important; padding: 0 !important; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea {
+      display: grid !important;
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      padding: 8mm;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+      align-content: start;
+    }
+    .print-sticker {
+      border: 1px dashed #000;
+      padding: 3mm;
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      page-break-inside: avoid;
+      background: #fff;
+      color: #000;
+    }
+    .print-sticker .p-qr { width: 22mm; height: 22mm; flex: 0 0 22mm; }
+    .print-sticker .p-qr svg { width: 100%; height: 100%; display: block; }
+    .print-sticker .p-name { font-size: 10pt; font-weight: 800; line-height: 1.15; word-break: break-word; }
+    .print-sticker .p-sn { font-size: 8.5pt; font-family: monospace; font-weight: 700; margin-top: 1.5mm; }
+    .print-sticker .p-cat { font-size: 7pt; text-transform: uppercase; color: #333; margin-top: 1mm; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Завгосп</h1>
+    <span class="badge-offline">OFFLINE</span>
+  </div>
+  <button class="btn-icon" onclick="toggleNightMode()" id="themeBtn">🔴 Ніч</button>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('stock', this)">Склад</div>
+  <div class="tab" onclick="switchTab('people', this)">Позивні</div>
+  <div class="tab" onclick="switchTab('logs', this)">Історія</div>
+</div>
+
+<div class="container">
+  <div id="tab-stock">
+    <div class="row-flex">
+      <input type="text" class="search-box" id="searchInput" placeholder="Пошук за назвою, S/N або позивним..." oninput="renderStock()">
+      <button class="btn btn-secondary hidden" id="clearSearchBtn" style="flex:0 0 46px" onclick="clearSearch()" title="Очистити">✕</button>
+      <button class="btn btn-secondary" style="flex:0 0 58px" onclick="startScanner('search')" title="Сканувати код"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto;"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="11" y1="8" x2="11" y2="16"/><line x1="15" y1="8" x2="15" y2="16"/><line x1="17" y1="8" x2="17" y2="16"/><line x1="4" y1="12" x2="20" y2="12" stroke="var(--accent)" stroke-width="2"/></svg></button>
+    </div>
+    <div id="stockList"></div>
+  </div>
+
+  <div id="tab-people" class="hidden">
+    <div class="export-bar">
+      <input type="text" class="search-box" id="newCallsign" placeholder="Новий позивний..." style="flex:1">
+      <button class="btn btn-primary" style="flex:0 0 110px" onclick="addPerson()">+ Додати</button>
+    </div>
+    <div id="peopleList"></div>
+  </div>
+
+  <div id="tab-logs" class="hidden">
+    <div class="export-bar">
+      <button class="btn btn-primary" style="flex:1 1 100%" onclick="printAllStickers()">🖨️ Друк усіх QR-наліпок (А4)</button>
+      <button class="btn btn-secondary" onclick="exportCSV()">Експорт CSV</button>
+      <button class="btn btn-secondary" onclick="exportJSON()">Бекап JSON</button>
+    </div>
+    <div id="logsList"></div>
+  </div>
+</div>
+
+<button class="fab" id="addBtn" onclick="openAddModal()">+ Додати майно</button>
+
+<!-- МОДАЛКА: ДОДАТИ МАЙНО -->
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h2>Нова одиниця майна</h2>
+    <div class="field"><label>Назва</label><input id="itemName" placeholder="Напр. Motorola DP4400e"></div>
+    <div class="field"><label>Категорія</label>
+      <select id="itemCat">
+        <option>Зв'язок</option><option>Енергія</option><option>Оптика</option><option>Інструмент</option><option>Інше</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Серійний номер (S/N)</label>
+      <div class="row-flex" style="margin-bottom:0">
+        <input id="itemSn" placeholder="Залиште порожнім для авто-коду">
+        <button class="btn btn-secondary" style="flex:0 0 58px" onclick="startScanner('sn')" title="Сканувати S/N"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto;"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="11" y1="8" x2="11" y2="16"/><line x1="15" y1="8" x2="15" y2="16"/><line x1="17" y1="8" x2="17" y2="16"/><line x1="4" y1="12" x2="20" y2="12" stroke="var(--accent)" stroke-width="2"/></svg></button>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveNewItem()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ВИДАТИ МАЙНО -->
+<div class="modal" id="issueModal">
+  <div class="modal-content">
+    <h2 id="issueTitle">Видача майна</h2>
+    <div class="callsign-grid" id="callsignPicker"></div>
+    <div class="field"><label>Примітка (стан, комплектність)</label><input id="issueNote" placeholder="Напр. Заряд 100%, без антени"></div>
+    <div class="card-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">Скасувати</button>
+      <button class="btn btn-primary" onclick="confirmIssue()">Підтвердити видачу</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: СКАНЕР -->
+<div class="modal" id="scanModal">
+  <div class="modal-content">
+    <h2>Сканування QR / Штрихкоду</h2>
+    <div id="reader" style="width:100%; border-radius:8px; overflow:hidden; margin-bottom:12px;"></div>
+    <button class="btn btn-secondary" style="width:100%" onclick="stopScanner()">Закрити камеру</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: QR-НАЛІПКА -->
+<div class="modal" id="stickerModal">
+  <div class="modal-content">
+    <h2>QR-наліпка на майно</h2>
+    <div class="sticker-preview">
+      <div class="sticker-qr" id="stickerQrBox"></div>
+      <div class="sticker-info">
+        <div class="sticker-title" id="stickerName"></div>
+        <div class="sticker-sn" id="stickerSn"></div>
+        <div class="sticker-cat" id="stickerCat"></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-primary" onclick="printSingleSticker()">🖨️ Друкувати</button>
+      <button class="btn btn-secondary" onclick="downloadStickerPng()">💾 PNG</button>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<!-- ПРИХОВАНА ОБЛАСТЬ ДЛЯ ДРУКУ -->
+<div id="printArea"></div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js');
+    });
+  }
+
+  // === ВБУДОВАНИЙ 100% ОФЛАЙН ГЕНЕРАТОР QR-КОДІВ (ISO 18004, V1–V4, ECC M) ===
+  const MiniQR = (() => {
+    const VERSIONS = [
+      { v: 1, size: 21, cap: 14, dataCw: 16, eccCw: 10, blocks: 1, align: [] },
+      { v: 2, size: 25, cap: 26, dataCw: 28, eccCw: 16, blocks: 1, align: [6, 18] },
+      { v: 3, size: 29, cap: 42, dataCw: 44, eccCw: 26, blocks: 1, align: [6, 22] },
+      { v: 4, size: 33, cap: 62, dataCw: 64, eccCw: 18, blocks: 2, align: [6, 26] }
+    ];
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    for (let x = 1, i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i;
+      x <<= 1; if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    function rsEncode(data, eccLen) {
+      let gen = [1];
+      for (let i = 0; i < eccLen; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], EXP[i]);
+        }
+        gen = next;
+      }
+      const res = data.concat(new Array(eccLen).fill(0));
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) {
+          for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    function encodeMatrix(text) {
+      let raw = Array.from(new TextEncoder().encode(text));
+      let ver = VERSIONS.find(v => raw.length <= v.cap);
+      if (!ver) { raw = raw.slice(0, 62); ver = VERSIONS[VERSIONS.length - 1]; }
+      const bits = [];
+      const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(raw.length, 8);
+      raw.forEach(b => pushBits(b, 8));
+      const totalBits = ver.dataCw * 8;
+      pushBits(0, Math.min(4, totalBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      const cw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let val = 0;
+        for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+        cw.push(val);
+      }
+      const pad = [0xEC, 0x11];
+      for (let pi = 0; cw.length < ver.dataCw; pi++) cw.push(pad[pi % 2]);
+
+      const bLen = ver.dataCw / ver.blocks;
+      const dBlocks = [], eBlocks = [];
+      for (let i = 0; i < ver.blocks; i++) {
+        const db = cw.slice(i * bLen, (i + 1) * bLen);
+        dBlocks.push(db);
+        eBlocks.push(rsEncode(db, ver.eccCw));
+      }
+      const finalCw = [];
+      for (let i = 0; i < bLen; i++) dBlocks.forEach(b => finalCw.push(b[i]));
+      for (let i = 0; i < ver.eccCw; i++) eBlocks.forEach(b => finalCw.push(b[i]));
+
+      const size = ver.size;
+      const mat = Array.from({ length: size }, () => new Array(size).fill(false));
+      const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+      const setFunc = (r, c, val) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = val; isFunc[r][c] = true; }
+      };
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+          const val = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFunc(r0 + dr, c0 + dc, val);
+        }
+      };
+      drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+      ver.align.forEach(r0 => ver.align.forEach(c0 => {
+        if (isFunc[r0][c0]) return;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+          setFunc(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }));
+      for (let i = 8; i < size - 8; i++) {
+        if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+        if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+      }
+      setFunc(size - 8, 8, true);
+      for (let i = 0; i < 9; i++) {
+        if (!isFunc[8][i]) setFunc(8, i, false);
+        if (!isFunc[i][8]) setFunc(i, 8, false);
+      }
+      for (let i = 0; i < 8; i++) {
+        if (!isFunc[8][size - 1 - i]) setFunc(8, size - 1 - i, false);
+        if (!isFunc[size - 1 - i][8]) setFunc(size - 1 - i, 8, false);
+      }
+      const dataBits = [];
+      finalCw.forEach(b => { for (let i = 7; i >= 0; i--) dataBits.push((b >> i) & 1); });
+      let idx = 0, up = true;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c--;
+        for (let step = 0; step < size; step++) {
+          const r = up ? (size - 1 - step) : step;
+          for (const dc of [0, -1]) {
+            const col = c + dc;
+            if (!isFunc[r][col]) { mat[r][col] = idx < dataBits.length ? Boolean(dataBits[idx]) : false; idx++; }
+          }
+        }
+        up = !up;
+      }
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        if (!isFunc[r][c] && ((r + c) % 2 === 0)) mat[r][c] = !mat[r][c];
+      }
+      const fmt = 0x5412;
+      const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+      const c2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+      for (let i = 0; i < 15; i++) {
+        const bit = Boolean((fmt >> (14 - i)) & 1);
+        mat[c1[i][0]][c1[i][1]] = bit;
+        mat[c2[i][0]][c2[i][1]] = bit;
+      }
+      return mat;
+    }
+
+    function toSVG(text) {
+      const m = encodeMatrix(text);
+      const n = m.length, b = 2, full = n + b * 2;
+      let rects = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (m[r][c]) rects += `<rect x="${c + b}" y="${r + b}" width="1" height="1"/>`;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${full} ${full}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${rects}</g></svg>`;
+    }
+
+    return { encodeMatrix, toSVG };
+  })();
+
+  // === БАЗА ДАНИХ ===
+  const defaultData = {
+    items: [
+      { id: 1, name: "Motorola DP4400e", cat: "Зв'язок", sn: "42170469", holder: null, note: "Заряд 100%" },
+      { id: 2, name: "EcoFlow Delta 2", cat: "Енергія", sn: "EF-02-9904", holder: "Сокіл", note: "З кабелем 220В" },
+      { id: 3, name: "Starlink Mini", cat: "Зв'язок", sn: "SLM-0842", holder: null, note: "Повний комплект" }
+    ],
+    people: ["Сокіл", "Грім", "Беркут", "Махно"],
+    logs: [
+      { time: new Date().toLocaleString('uk-UA'), text: "Видано: EcoFlow Delta 2 → Сокіл (З кабелем 220В)" }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem('zavgosp_db')) || defaultData;
+  let activeItemId = null;
+  let stickerItemId = null;
+  let selectedCallsign = null;
+  let html5QrCode = null;
+  let scanTarget = 'search';
+
+  function saveDB() { localStorage.setItem('zavgosp_db', JSON.stringify(db)); }
+
+  function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function ensureSn(item) {
+    if (!item.sn) {
+      item.sn = 'ZG-' + String(item.id).slice(-6);
+      saveDB();
+    }
+    return item.sn;
+  }
+
+  function toggleNightMode() {
+    document.body.classList.toggle('night-mode');
+    const isNight = document.body.classList.contains('night-mode');
+    document.getElementById('themeBtn').textContent = isNight ? '🟢 Тактика' : '🔴 Ніч';
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['stock', 'people', 'logs'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.getElementById('addBtn').style.display = tab === 'stock' ? 'block' : 'none';
+    renderAll();
+  }
+
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    renderStock();
+  }
+
+  function renderStock() {
+    const rawQ = document.getElementById('searchInput').value.trim();
+    const q = rawQ.toLowerCase();
+    document.getElementById('clearSearchBtn').classList.toggle('hidden', !rawQ);
+
+    const list = document.getElementById('stockList');
+    const filtered = db.items.filter(i =>
+      i.name.toLowerCase().includes(q) || (i.sn && i.sn.toLowerCase().includes(q)) || (i.holder && i.holder.toLowerCase().includes(q))
+    );
+
+    if (filtered.length === 0 && rawQ) {
+      list.innerHTML = `
+        <div class="card" style="text-align:center; padding:20px;">
+          <div class="card-title">Не знайдено: ${escHtml(rawQ)}</div>
+          <div class="card-meta" style="margin-bottom:14px;">Цього коду або назви ще немає в обліку</div>
+          <button class="btn btn-primary" style="width:100%" onclick="openAddModalWithSn()">+ Додати майно з цим S/N</button>
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = filtered.map(i => `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-title">${escHtml(i.name)}</div>
+            <div class="card-meta">${escHtml(i.cat)} ${i.sn ? '• S/N: ' + escHtml(i.sn) : ''} ${i.note ? '• ' + escHtml(i.note) : ''}</div>
+          </div>
+          <span class="status ${i.holder ? 'issued' : 'stock'}">${i.holder ? 'Видано: ' + escHtml(i.holder) : 'На складі'}</span>
+        </div>
+        <div class="card-actions">
+          ${i.holder
+            ? `<button class="btn btn-secondary" onclick="returnItem(${i.id})">Повернути на склад</button>`
+            : `<button class="btn btn-primary" onclick="openIssueModal(${i.id})">Видати</button>`
+          }
+          <button class="btn-qr" onclick="openStickerModal(${i.id})" title="QR-наліпка">🏷️ QR</button>
+        </div>
+      </div>
+    `).join('') || '<div class="card-meta" style="text-align:center;padding:20px;">Склад порожній</div>';
+  }
+
+  function renderPeople() {
+    const list = document.getElementById('peopleList');
+    list.innerHTML = db.people.map(p => {
+      const held = db.items.filter(i => i.holder === p);
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">${escHtml(p)}</div>
+            <span class="status ${held.length ? 'issued' : 'stock'}">На руках: ${held.length}</span>
+          </div>
+          <div class="card-meta">${held.length ? held.map(h => escHtml(h.name)).join(', ') : 'Майна немає'}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderLogs() {
+    document.getElementById('logsList').innerHTML = db.logs.map(l => `
+      <div class="card">
+        <div class="card-meta">${escHtml(l.time)}</div>
+        <div style="margin-top:4px;font-size:14px;">${escHtml(l.text)}</div>
+      </div>
+    `).join('');
+  }
+
+  function openAddModal() {
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemSn').value = '';
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function openAddModalWithSn() {
+    const scanned = document.getElementById('searchInput').value.trim();
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemSn').value = scanned;
+    document.getElementById('searchInput').value = '';
+    renderStock();
+    document.getElementById('addModal').classList.add('open');
+    setTimeout(() => document.getElementById('itemName').focus(), 100);
+  }
+
+  function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+  function saveNewItem() {
+    const name = document.getElementById('itemName').value.trim();
+    if (!name) return;
+    const id = Date.now();
+    const sn = document.getElementById('itemSn').value.trim() || ('ZG-' + String(id).slice(-6));
+    db.items.unshift({
+      id, name, cat: document.getElementById('itemCat').value,
+      sn, holder: null, note: ''
+    });
+    db.logs.unshift({ time: new Date().toLocaleString('uk-UA'), text: `Додано на склад: ${name} (S/N: ${sn})` });
+    saveDB(); closeModals(); renderAll();
+  }
+
+  function openIssueModal(id) {
+    activeItemId = id;
+    selectedCallsign = db.people[0] || null;
+    const item = db.items.find(i => i.id === id);
+    document.getElementById('issueTitle').textContent = `Видати: ${item.name}`;
+    document.getElementById('issueNote').value = '';
+    renderCallsignPicker();
+    document.getElementById('issueModal').classList.add('open');
+  }
+
+  function renderCallsignPicker() {
+    document.getElementById('callsignPicker').innerHTML = db.people.map(p => `
+      <button class="callsign-btn ${p === selectedCallsign ? 'selected' : ''}" onclick="selectedCallsign='${escHtml(p)}';renderCallsignPicker()">${escHtml(p)}</button>
+    `).join('');
+  }
+
+  function confirmIssue() {
+    if (!selectedCallsign) return;
+    const item = db.items.find(i => i.id === activeItemId);
+    const note = document.getElementById('issueNote').value.trim();
+    item.holder = selectedCallsign;
+    if (note) item.note = note;
+    db.logs.unshift({ time: new Date().toLocaleString('uk-UA'), text: `Видано: ${item.name} → ${selectedCallsign} ${note ? '(' + note + ')' : ''}` });
+    saveDB(); closeModals(); renderAll();
+  }
+
+  function returnItem(id) {
+    const item = db.items.find(i => i.id === id);
+    const prev = item.holder;
+    item.holder = null;
+    db.logs.unshift({ time: new Date().toLocaleString('uk-UA'), text: `Повернуто на склад: ${item.name} (від ${prev})` });
+    saveDB(); renderAll();
+  }
+
+  function addPerson() {
+    const val = document.getElementById('newCallsign').value.trim();
+    if (!val || db.people.includes(val)) return;
+    db.people.push(val);
+    document.getElementById('newCallsign').value = '';
+    saveDB(); renderAll();
+  }
+
+  // === QR-НАЛІПКИ ===
+  function openStickerModal(id) {
+    stickerItemId = id;
+    const item = db.items.find(i => i.id === id);
+    const sn = ensureSn(item);
+    document.getElementById('stickerQrBox').innerHTML = MiniQR.toSVG(sn);
+    document.getElementById('stickerName').textContent = item.name;
+    document.getElementById('stickerSn').textContent = 'S/N: ' + sn;
+    document.getElementById('stickerCat').textContent = item.cat;
+    document.getElementById('stickerModal').classList.add('open');
+  }
+
+  function buildPrintHtml(items) {
+    return items.map(item => {
+      const sn = ensureSn(item);
+      return `
+        <div class="print-sticker">
+          <div class="p-qr">${MiniQR.toSVG(sn)}</div>
+          <div>
+            <div class="p-name">${escHtml(item.name)}</div>
+            <div class="p-sn">S/N: ${escHtml(sn)}</div>
+            <div class="p-cat">${escHtml(item.cat)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function printSingleSticker() {
+    const item = db.items.find(i => i.id === stickerItemId);
+    if (!item) return;
+    document.getElementById('printArea').innerHTML = buildPrintHtml([item]);
+    window.print();
+  }
+
+  function printAllStickers() {
+    if (!db.items.length) return;
+    document.getElementById('printArea').innerHTML = buildPrintHtml(db.items);
+    window.print();
+  }
+
+  function downloadStickerPng() {
+    const item = db.items.find(i => i.id === stickerItemId);
+    if (!item) return;
+    const sn = ensureSn(item);
+    const m = MiniQR.encodeMatrix(sn);
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 280;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([10, 6]);
+    ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+    ctx.setLineDash([]);
+
+    const n = m.length;
+    const cell = Math.floor(210 / n);
+    const offset = 35;
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (m[r][c]) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+    }
+    const tx = offset + n * cell + 28;
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(item.name.slice(0, 22), tx, 95);
+    if (item.name.length > 22) ctx.fillText(item.name.slice(22, 44), tx, 130);
+    ctx.font = 'bold 24px monospace';
+    ctx.fillText('S/N: ' + sn, tx, 180);
+    ctx.font = '20px sans-serif';
+    ctx.fillStyle = '#444444';
+    ctx.fillText(item.cat.toUpperCase(), tx, 220);
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `nalipka_${sn}.png`;
+    a.click();
+  }
+
+  // === СКАНЕР ===
   function startScanner(target) {
     if (typeof Html5Qrcode === 'undefined') {
       alert("Файл html5-qrcode.min.js не знайдено в репозиторії.");
@@ -368,3 +1487,5 @@
 </script>
 </body>
 </html>
+index.html
+Відображається "index.html".
