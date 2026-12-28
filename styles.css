@@ -1,4 +1,4 @@
-/* === КИШЕНЬКОВИЙ ЗАВГОСП v2.0 — TACTICAL UTILITARIAN UI === */
+/* === КИШЕНЬКОВИЙ ЗАВГОСП v2.2 — TACTICAL UTILITARIAN UI === */
 :root {
   --bg: #101310;
   --surface: #181c18;
@@ -66,12 +66,18 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
 }
 
 body {
-  padding-bottom: calc(var(--nav-h) + 28px);
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+
+button, .btn, .key-btn, .nav-item, .chip, .sum-card, .icon-btn, .callsign-btn, .qtag, .seg-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .mono {
@@ -186,7 +192,7 @@ svg.ico-lg { width: 22px; height: 22px; }
   padding: 12px;
 }
 
-/* === ОНБОРДИНГ-БАНОК ШИФРУВАННЯ === */
+/* === ОНБОРДИНГ-БАНЕР ШИФРУВАННЯ === */
 .opsec-banner {
   background: var(--warn-soft);
   border: 1px solid var(--warn);
@@ -435,8 +441,6 @@ body.theme-night .thumb-mini {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .btn:active { transform: scale(0.98); }
 
@@ -493,7 +497,7 @@ body.theme-night .thumb-mini {
   bottom: 0;
   left: 0;
   right: 0;
-  height: var(--nav-h);
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
   border-top: 1px solid var(--border);
   z-index: 30;
@@ -505,6 +509,7 @@ body.theme-night .thumb-mini {
 body.theme-sun .bottom-nav { border-top-width: 2px; }
 
 .nav-item {
+  position: relative;
   background: transparent;
   border: none;
   color: var(--muted);
@@ -520,6 +525,17 @@ body.theme-sun .bottom-nav { border-top-width: 2px; }
   cursor: pointer;
 }
 .nav-item.active { color: var(--accent); }
+
+.nav-dot {
+  position: absolute;
+  top: 10px;
+  right: calc(50% - 16px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  border: 2px solid var(--surface);
+}
 
 .nav-scan-wrap {
   display: flex;
@@ -546,7 +562,7 @@ body.theme-sun .bottom-nav { border-top-width: 2px; }
 .fab-add {
   position: fixed;
   right: 14px;
-  bottom: calc(var(--nav-h) + 14px);
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
   z-index: 25;
   height: 48px;
   padding: 0 16px;
@@ -569,7 +585,7 @@ body.theme-sun .bottom-nav { border-top-width: 2px; }
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--nav-h) + 14px);
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
   max-width: 600px;
   margin: 0 auto;
   z-index: 60;
@@ -603,6 +619,7 @@ body.theme-sun .bottom-nav { border-top-width: 2px; }
   display: none;
   position: fixed;
   inset: 0;
+  height: 100dvh;
   background: rgba(0,0,0,0.84);
   z-index: 70;
   align-items: flex-end;
@@ -615,9 +632,9 @@ body.theme-sun .bottom-nav { border-top-width: 2px; }
   border-top: 2px solid var(--accent);
   width: 100%;
   max-width: 640px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
-  padding: 18px 14px 22px;
+  padding: 18px 14px calc(22px + env(safe-area-inset-bottom, 0px));
   border-radius: 16px 16px 0 0;
 }
 
@@ -643,6 +660,25 @@ body.theme-sun .bottom-nav { border-top-width: 2px; }
   color: var(--muted);
   text-transform: uppercase;
   margin-bottom: 5px;
+}
+
+.more-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.more-box summary {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+.more-box[open] summary {
+  margin-bottom: 12px;
+  color: var(--text);
 }
 
 .opsec-warn {
@@ -847,6 +883,7 @@ body.theme-night .qr-transfer-box {
 .lock-screen {
   position: fixed;
   inset: 0;
+  height: 100dvh;
   z-index: 200;
   background: var(--bg);
   display: flex;
