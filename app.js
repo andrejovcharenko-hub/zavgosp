@@ -1,4 +1,4 @@
-/* === КИШЕНЬКОВИЙ ЗАВГОСП v2.0 — 100% OFFLINE TACTICAL PWA === */
+/* === КИШЕНЬКОВИЙ ЗАВГОСП v2.2 — 100% OFFLINE TACTICAL PWA === */
 'use strict';
 
 // 0. РЕЄСТРАЦІЯ SERVICE WORKER
@@ -418,9 +418,11 @@ let pendingImportObj = null;
 let undoSnapshot = null;
 let undoTimer = null;
 
-// Auto-lock
+// Auto-lock & Search
 let idleTimer = null;
+let hiddenAt = null;
 let pinBuffer = '';
+let searchDebounceTimer = null;
 
 // ============================================================
 // 6. ІНІЦІАЛІЗАЦІЯ ТА МІГРАЦІЯ (v1.x -> v2.0)
@@ -735,12 +737,15 @@ function initPrivacyAndIdle() {
   const curtain = document.getElementById('privacyCurtain');
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      curtain.classList.remove('hidden');
-      if (secMeta.pinEnabled && db && db.settings.autoLockMin > 0) {
-        lockAppNow();
-      }
+      if (secMeta.pinEnabled) curtain.classList.remove('hidden');
+      hiddenAt = Date.now();
     } else {
       curtain.classList.add('hidden');
+      if (secMeta.pinEnabled && db && db.settings.autoLockMin > 0 && hiddenAt) {
+        const awayMin = (Date.now() - hiddenAt) / 60000;
+        if (awayMin >= db.settings.autoLockMin) lockAppNow();
+      }
+      hiddenAt = null;
     }
   });
   window.addEventListener('blur', () => {
@@ -932,16 +937,38 @@ function initHoldButtons() {
   });
 }
 
-// ЗАХИСТ МОДАЛОК ВІД ВИПАДКОВОГО ЗАКРИТТЯ
+// ЗАХИСТ МОДАЛОК ВІД ВИПАДКОВОГО ЗАКРИТТЯ + КНОПКА "НАЗАД" НА ANDROID
 function initModalGuards() {
+  const observer = new MutationObserver((mutations) => {
+    for (const mut of mutations) {
+      if (mut.target.classList.contains('open')) {
+        if (!history.state || !history.state.zgModal) {
+          history.pushState({ zgModal: true }, '');
+        }
+        break;
+      }
+    }
+  });
+
   document.querySelectorAll('.modal').forEach(m => {
+    observer.observe(m, { attributes: true, attributeFilter: ['class'] });
     m.addEventListener('click', (e) => {
       if (e.target !== m) return;
-      if (m.dataset.guard === 'true') return; // захист від скидання введених даних
+      if (m.dataset.guard === 'true') return;
       if (m.id === 'scanModal') { stopScanner(); return; }
       if (m.id === 'qrTransferModal') { stopQrTransfer(); return; }
       closeModals(true);
     });
+  });
+
+  window.addEventListener('popstate', () => {
+    if (document.getElementById('scanModal').classList.contains('open')) {
+      stopScanner();
+    } else if (document.getElementById('qrTransferModal').classList.contains('open')) {
+      stopQrTransfer();
+    } else if (document.querySelector('.modal.open')) {
+      closeModals(true);
+    }
   });
 }
 
@@ -984,7 +1011,7 @@ function getCatSvg(cat) {
 }
 
 function escHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+  return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[s]));
 }
 
 function addLog(type, text, itemId = null, person = null) {
@@ -1032,33 +1059,16 @@ function openTab(tab) {
 
 function updateTopbarIndicators() {
   if (!db) return;
-  const lockPill = document.getElementById('lockPill');
-  const lockTxt = document.getElementById('lockPillTxt');
   const quickLock = document.getElementById('quickLockBtn');
   const pinBanner = document.getElementById('pinBanner');
+  const navBackupDot = document.getElementById('navBackupDot');
 
-  if (secMeta.pinEnabled) {
-    lockPill.className = 'pill-ind ok';
-    lockTxt.textContent = 'AES';
-    quickLock.classList.remove('hidden');
-    pinBanner.classList.add('hidden');
-  } else {
-    lockPill.className = 'pill-ind warn';
-    lockTxt.textContent = 'Відкр.';
-    quickLock.classList.add('hidden');
-    pinBanner.classList.remove('hidden');
-  }
+  if (quickLock) quickLock.classList.toggle('hidden', !secMeta.pinEnabled);
+  if (pinBanner) pinBanner.classList.toggle('hidden', secMeta.pinEnabled);
 
-  const bp = document.getElementById('backupPill');
-  const bTxt = document.getElementById('backupPillTxt');
-  if (!db.lastBackupAt) {
-    bp.className = 'pill-ind warn';
-    bTxt.textContent = 'Без бекапу';
-  } else {
-    const d = Math.floor((Date.now() - db.lastBackupAt) / 86400000);
-    if (d <= 3) { bp.className = 'pill-ind ok'; bTxt.textContent = d === 0 ? 'Сьогодні' : `${d}д`; }
-    else if (d <= 7) { bp.className = 'pill-ind warn'; bTxt.textContent = `${d}д`; }
-    else { bp.className = 'pill-ind danger'; bTxt.textContent = `${d}д!`; }
+  if (navBackupDot) {
+    const needBackup = !db.lastBackupAt || ((Date.now() - db.lastBackupAt) / 86400000) > 3;
+    navBackupDot.classList.toggle('hidden', !needBackup);
   }
 }
 
@@ -1079,6 +1089,11 @@ function setStatusFilter(st) {
 function setCatFilter(c) {
   catFilter = (catFilter === c && c !== 'all') ? 'all' : c;
   renderStock();
+}
+
+function onSearchInput() {
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(renderStock, 150);
 }
 
 function clearSearch() {
