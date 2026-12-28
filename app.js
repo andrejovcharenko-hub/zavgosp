@@ -1011,7 +1011,7 @@ function getCatSvg(cat) {
 }
 
 function escHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[s]));
+  return String(str || '').replace(/[&<>"']/g, s => ({ '&': '\x26amp;', '<': '\x26lt;', '>': '\x26gt;', '"': '\x26quot;', "'": '\x26#39;' }[s]));
 }
 
 function addLog(type, text, itemId = null, person = null) {
