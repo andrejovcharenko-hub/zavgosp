@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zavgosp-v2.1';
+const CACHE_NAME = 'zavgosp-v2.2';
 const ASSETS = [
   './',
   './index.html',
@@ -26,5 +26,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then((c) => c || fetch(e.request)));
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then((c) => c || fetch(e.request))
+  );
 });
