@@ -64,11 +64,11 @@
     </div>
     <button onclick="openPinSetupModal()">Поставити PIN</button>
   </div>
-<input type="text" class="input" id="searchInput" placeholder="Пошук за назвою, S/N чи позивним..." oninput="onSearchInput()">
+
   <section id="tab-stock">
     <div class="summary-grid" id="summaryGrid"></div>
     <div class="row-flex">
-      <input type="text" class="input" id="searchInput" placeholder="Пошук за назвою, S/N чи позивним..." oninput="renderStock()">
+      <input type="text" class="input" id="searchInput" placeholder="Пошук за назвою, S/N чи позивним..." oninput="onSearchInput()">
       <button class="btn btn-secondary btn-sq hidden" id="clearSearchBtn" onclick="clearSearch()" title="Очистити">
         <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
